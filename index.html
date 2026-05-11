@@ -1,0 +1,248 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .wrap { padding: 1.25rem 0; }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .header-icon { width: 36px; height: 36px; background: #BA7517; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; }
+  .header-icon i { font-size: 18px; color: #fff; }
+  .header h1 { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .5px; }
+  .stat-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-top: 2px; }
+  .form-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+  .form-card h2 { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; color: var(--color-text-secondary); }
+  .form-group input, .form-group select, .form-group textarea { font-size: 13px; }
+  .form-group textarea { resize: vertical; min-height: 56px; font-family: var(--font-mono); font-size: 12px; }
+  .btn-add { width: 100%; margin-top: 12px; padding: 9px; background: #BA7517; color: #fff; border: none; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-add:hover { background: #854F0B; }
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .filter-bar input { flex: 1; font-size: 13px; }
+  .filter-bar select { font-size: 12px; }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .log-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); padding: 6px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); text-transform: uppercase; letter-spacing: .4px; }
+  .log-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); vertical-align: top; }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr:hover td { background: var(--color-background-secondary); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .badge-cs { background: #E6F1FB; color: #0C447C; }
+  .badge-bm { background: #EAF3DE; color: #27500A; }
+  .badge-bu { background: #FAEEDA; color: #633806; }
+  .mono { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary); }
+  .err-badge { background: #FCEBEB; color: #791F1F; display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: var(--font-mono); line-height: 1.5; }
+  .btn-del { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); padding: 2px 4px; border-radius: 4px; font-size: 14px; }
+  .btn-del:hover { color: #A32D2D; background: var(--color-background-secondary); }
+  .empty { text-align: center; padding: 2rem 1rem; color: var(--color-text-secondary); font-size: 13px; }
+  .note-cell { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 11px; }
+  .table-wrap { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .table-scroll { overflow-x: auto; }
+  .section-label { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">Bitácora de errores en backup SQL Server</h2>
+
+  <div class="header">
+    <div class="header-icon"><i class="ti ti-database" aria-hidden="true"></i></div>
+    <div>
+      <h1>Bitácora de errores — Backup SQL Server</h1>
+      <p>Seguimiento diario de errores en tareas programadas de respaldo</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total registros</div><div class="stat-val" id="st-total">0</div></div>
+    <div class="stat"><div class="stat-label">Tiendas afectadas</div><div class="stat-val" id="st-stores">0</div></div>
+    <div class="stat"><div class="stat-label">Hoy</div><div class="stat-val" id="st-today">0</div></div>
+  </div>
+
+  <div class="form-card">
+    <h2><i class="ti ti-plus" aria-hidden="true"></i> Registrar nuevo error</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-fecha">Fecha</label>
+        <input type="date" id="f-fecha" />
+      </div>
+      <div class="form-group">
+        <label for="f-tienda">Tienda</label>
+        <input type="text" id="f-tienda" placeholder="Ej: Tienda Centro" />
+      </div>
+      <div class="form-group">
+        <label for="f-tipo">Tipo de tienda</label>
+        <select id="f-tipo">
+          <option value="">— Seleccionar —</option>
+          <option value="Con servidor">Con servidor</option>
+          <option value="Caja servidor varias cajas">Caja servidor varias cajas</option>
+          <option value="Caja servidor única caja">Caja servidor única caja</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-error">Error presentado</label>
+        <select id="f-error">
+          <option value="">— Seleccionar —</option>
+          <option>ICGCOL_DELETE_TABLES</option>
+          <option>BORRAR_BACKUPS_ANTIGUOS_RUTA_DESTINO</option>
+          <option>BACKUPS_TIENDA 'FLX_BD'</option>
+          <option>BACKUPS_TIENDA 'FLX_Utils'</option>
+          <option>BACKUPS_TIENDA 'ICGFRONT'</option>
+          <option>Acceso denegado</option>
+          <option>BACKUPS_CAJA_AUXILIAR</option>
+          <option>BORRAR_BACKUPS_ANTIGUOS_SERVIDOR</option>
+          <option>BACKUPS_TIENDA 'GENERAL'</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label for="f-nota">Observaciones (opcional)</label>
+        <textarea id="f-nota" placeholder="Detalles adicionales del error..."></textarea>
+      </div>
+    </div>
+    <button class="btn-add" onclick="addEntry()"><i class="ti ti-plus" aria-hidden="true"></i> Guardar registro</button>
+    <p id="f-msg" style="font-size:12px;margin-top:8px;color:#A32D2D;display:none;"></p>
+  </div>
+
+  <div class="section-label"><i class="ti ti-list" aria-hidden="true"></i> Registros</div>
+
+  <div class="filter-bar">
+    <input type="text" id="search" placeholder="Buscar tienda o error..." oninput="renderTable()" />
+    <select id="fil-tipo" onchange="renderTable()">
+      <option value="">Todos los tipos</option>
+      <option>Con servidor</option>
+      <option>Caja servidor varias cajas</option>
+      <option>Caja servidor única caja</option>
+    </select>
+    <select id="fil-error" onchange="renderTable()">
+      <option value="">Todos los errores</option>
+      <option>ICGCOL_DELETE_TABLES</option>
+      <option>BORRAR_BACKUPS_ANTIGUOS_RUTA_DESTINO</option>
+      <option>BACKUPS_TIENDA 'FLX_BD'</option>
+      <option>BACKUPS_TIENDA 'FLX_Utils'</option>
+      <option>BACKUPS_TIENDA 'ICGFRONT'</option>
+      <option>Acceso denegado</option>
+      <option>BACKUPS_CAJA_AUXILIAR</option>
+      <option>BORRAR_BACKUPS_ANTIGUOS_SERVIDOR</option>
+      <option>BACKUPS_TIENDA 'GENERAL'</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tienda</th>
+            <th>Tipo</th>
+            <th>Error</th>
+            <th>Observaciones</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let entries = [];
+
+async function load() {
+  try {
+    const r = await window.storage.get('sql_backup_log');
+    if (r && r.value) entries = JSON.parse(r.value);
+  } catch(e) { entries = []; }
+  const fd = document.getElementById('f-fecha');
+  fd.value = new Date().toISOString().split('T')[0];
+  renderTable();
+  updateStats();
+}
+
+async function save() {
+  try { await window.storage.set('sql_backup_log', JSON.stringify(entries)); } catch(e) {}
+}
+
+function tipoBadge(t) {
+  if (!t) return '';
+  const cls = t === 'Con servidor' ? 'badge-cs' : t.includes('varias') ? 'badge-bm' : 'badge-bu';
+  const short = t === 'Con servidor' ? 'Con servidor' : t.includes('varias') ? 'Varias cajas' : 'Única caja';
+  return `<span class="badge ${cls}">${short}</span>`;
+}
+
+function addEntry() {
+  const fecha = document.getElementById('f-fecha').value;
+  const tienda = document.getElementById('f-tienda').value.trim();
+  const tipo = document.getElementById('f-tipo').value;
+  const error = document.getElementById('f-error').value;
+  const nota = document.getElementById('f-nota').value.trim();
+  const msg = document.getElementById('f-msg');
+
+  if (!fecha || !tienda || !tipo || !error) {
+    msg.textContent = 'Por favor completa todos los campos obligatorios.';
+    msg.style.display = 'block';
+    return;
+  }
+  msg.style.display = 'none';
+
+  entries.unshift({ id: Date.now(), fecha, tienda, tipo, error, nota });
+  save();
+  renderTable();
+  updateStats();
+
+  document.getElementById('f-tienda').value = '';
+  document.getElementById('f-tipo').value = '';
+  document.getElementById('f-error').value = '';
+  document.getElementById('f-nota').value = '';
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  save();
+  renderTable();
+  updateStats();
+}
+
+function updateStats() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('st-total').textContent = entries.length;
+  document.getElementById('st-stores').textContent = new Set(entries.map(e => e.tienda.toLowerCase())).size;
+  document.getElementById('st-today').textContent = entries.filter(e => e.fecha === today).length;
+}
+
+function renderTable() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const ft = document.getElementById('fil-tipo').value;
+  const fe = document.getElementById('fil-error').value;
+  const tbody = document.getElementById('log-body');
+
+  let filtered = entries.filter(e => {
+    const matchQ = !q || e.tienda.toLowerCase().includes(q) || e.error.toLowerCase().includes(q);
+    const matchT = !ft || e.tipo === ft;
+    const matchE = !fe || e.error === fe;
+    return matchQ && matchT && matchE;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><i class="ti ti-mood-empty" style="font-size:24px;display:block;margin-bottom:6px;" aria-hidden="true"></i>Sin registros que mostrar</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(e => `
+    <tr>
+      <td class="mono">${e.fecha}</td>
+      <td style="font-weight:500;font-size:13px;">${e.tienda}</td>
+      <td>${tipoBadge(e.tipo)}</td>
+      <td><span class="err-badge">${e.error}</span></td>
+      <td><div class="note-cell" title="${e.nota || ''}">${e.nota || '<span style="opacity:.4">—</span>'}</div></td>
+      <td><button class="btn-del" onclick="deleteEntry(${e.id})" aria-label="Eliminar registro"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+    </tr>
+  `).join('');
+}
+
+load();
+</script>
